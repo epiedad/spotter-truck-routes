@@ -1,0 +1,101 @@
+Spotter demo cheat sheet
+========================
+
+WHAT THE APP DOES
+Helps a truck driver pick a route using weather, load, and travel time — not distance alone.
+
+INPUTS
+- Origin / destination — places from Photon search
+- Departure — when the trip starts (your local time)
+- Load weight — pounds; only changes wind risk
+- Weather sample 10 / 25 / 50 mi — how often we stop along the route to check weather.
+  Start and destination are always included.
+
+FORM VALIDATION (Plan routes will not proceed)
+On the form (before the request is sent):
+1. Origin not chosen from suggestions
+2. Destination not chosen from suggestions
+   (Typing a name is not enough; a place must be selected.)
+3. Load empty or not a positive number
+4. Departure empty (browser required)
+5. Already planning (button disabled: "Planning routes…")
+
+On the server (request sent, then red error):
+1. Places closer than 1 mile
+2. Load not between 1 and 200,000 lb
+3. Sample not 10, 25, or 50
+4. Departure missing / invalid, or timezone missing / invalid
+5. Departure more than 6 hours in the past
+6. Departure more than 7 days ahead
+7. Downstream failures (router / weather / no path)
+
+Most common in demos: incomplete place selection, or departure too far in the past.
+
+APIs
+- Valhalla — truck routes (up to 3 paths, distance, travel time)
+- Open-Meteo — wind, rain, snow at each stop's arrival hour
+- Photon — origin/destination autocomplete
+
+ROUTE RESULT NUMBERS
+- Miles — length of that route
+- Time (e.g. 5h 56m) — estimated travel time
+- mph (e.g. 63) — average travel speed (distance / time). Not wind.
+- Low / Moderate / High / Severe / No travel miles — how many miles are painted that color
+- Average risk (e.g. 1.14 / 5) — mile-weighted score (low=1 ... no-travel=5)
+- Recommended — best by the ranking rules
+- Fastest — shortest travel time (may not be recommended)
+
+ETA
+Estimated time of arrival at a checkpoint.
+Idea: departure + (share of the trip) x total travel time (steady speed).
+
+HOW A STOP GETS A COLOR
+1. At each sample mile, get weather for that ETA from Open-Meteo
+2. Score wind, rain, snow with the tables
+3. Load may raise wind only
+4. Stop color = worst of the three
+5. Road between two stops = worse of the two ends
+
+RISK TABLES
+Wind mph:   Low <25 | Moderate 25-34 | High 35-44 | Severe 45-54 | No travel >=55
+Rain in/hr: Low <0.10 | Moderate 0.10-0.24 | High 0.25-0.49 | Severe 0.50-1.00 | No travel >1.00
+Snow in/hr: Low <0.5 | Moderate 0.5-0.9 | High 1.0-1.9 | Severe 2.0-3.0 | No travel >3.0
+
+LOAD RULES (wind only)
+- >=55 mph -> no travel (any load)
+- 45-54 mph + load > 30,000 lb -> no travel
+- 35-44 mph + load > 40,000 lb -> severe
+If the hour has snow, score snow and ignore rain (don't count one storm twice).
+
+WHY A ROUTE WINS (ranking)
+Compare in order; first difference wins:
+1. Fewest no-travel miles
+2. Fewest severe miles
+3. Fewest high miles
+4. Lowest average risk
+5. Shortest travel time
+
+Example: Houston -> New Orleans — both had 50 moderate miles; Route 1 won on
+slightly lower average risk; Route 2 was only Fastest.
+
+MAP
+- Colored route line — risk when the truck arrives (ETA)
+- White dots — weather checkpoints
+- Legend — green low, gold moderate, orange high, red severe, purple no-travel
+
+CORRIDOR FORECAST SLIDER
+- Meaning — pick one clock hour from departure to +48h
+- Heatmap — risk in the band around the routes at that hour (with this load)
+- Purpose — see how the area's weather changes over time; no new server call
+- Not the same as the route line — heatmap = that hour everywhere; route line = truck's ETA
+
+One line: Heatmap = risk here at the selected hour. Route line = risk when the truck gets there.
+
+5-MINUTE TALK ORDER
+1. Problem + inputs
+2. Plan -> Valhalla routes + Open-Meteo samples
+3. Read miles / time / risk bars
+4. Why Recommended vs Fastest
+5. Click a checkpoint (ETA + weather)
+6. Heatmap + slider
+7. Close: ranking + ETA vs corridor
