@@ -66,7 +66,7 @@ Routes are ordered by:
 4. Lowest mile-weighted average risk. Low is 1 and no-travel is 5.
 5. Shortest travel time.
 
-The map draws each segment in its risk color. The base map is OpenStreetMap’s public tile service, which is enough for this demo. The heatmap is a corridor around the routes, colored for the selected hour from departure through 48 hours. Moving the slider does not call the server again. That clock-hour view is separate from the route score, which follows the truck’s ETA.
+The map draws each segment in its risk color. The base map uses Esri’s World Street Map tiles (OpenStreetMap’s public tile servers often return 403 for hosted apps). The heatmap is a corridor around the routes, colored for the selected hour from departure through 48 hours. Moving the slider does not call the server again. That clock-hour view is separate from the route score, which follows the truck’s ETA.
 
 ## Deploy on Fly.io
 

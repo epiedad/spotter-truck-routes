@@ -58,7 +58,7 @@ export function App() {
           <p className="brand">Spotter</p>
           <p className="tag">Weather-aware truck routing</p>
         </div>
-        <p className="credit">Map © OpenStreetMap · Weather © Open-Meteo</p>
+        <p className="credit">Map © Esri · Weather © Open-Meteo</p>
       </header>
       <aside className="sidebar">
         <TripForm onPlan={onPlan} loading={loading} error={error} />

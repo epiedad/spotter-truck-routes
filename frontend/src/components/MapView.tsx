@@ -38,7 +38,13 @@ export const MapView = memo(function MapView({
       attributionControl={false}
       style={{ height: "100%", width: "100%" }}
     >
-      <TileLayer url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" maxZoom={19} />
+      <TileLayer
+        // OSM's public tile servers block many hosted apps (403). Esri's street
+        // basemap stays free for light interactive use without an API key.
+        url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}"
+        maxZoom={19}
+        attribution="Tiles © Esri"
+      />
       <ZoomControl position="topright" />
       <HeatmapLayer points={points} hourRef={hourRef} visibleRef={visibleRef} redrawRef={redrawRef} />
       <FitBounds routes={routes} />
